@@ -20,7 +20,7 @@ A Spring Boot REST API for a product management system with JWT authentication.
 - **Build Tool**: Maven
 - **Java Version**: 17+
 
-## API Endpoints
+## [API Endpoints](#api-endpoints)
 
 ### Authentication
 - `POST /api/auth/signup` - User registration
@@ -53,23 +53,35 @@ A Spring Boot REST API for a product management system with JWT authentication.
    ```bash
    git clone https://your-gitea-instance.com/username/lets-play.git
    cd lets-play
+   chmod +x Run/install-dependencies.sh
+   ./Run/install-dependencies.sh
+    
    ```
 
 2. **Configure MongoDB**
+   - Start MongoDb server 
+   ```bash 
+   brew services start mongodb/brew/mongodb-community
+   ```
    - Update `src/main/resources/application.properties` with your MongoDB connection string
+   - Open MongoDbCompass and create a connection on localhost:27017
 
 3. **Run the application**
+
+    - Locate lets-play/src/main/java/LetsPlayApplication.java 
+    - Run it using your IDE or Maven
+    - Run it using the built-in terminal to compile/run in VS code
+    - Or run it from the terminal directly:
    ```bash
-   ./mvnw spring-boot:run
-   ```
-   Or on Windows:
-   ```bash
-   mvnw.cmd spring-boot:run
+   javac LetPlayApplication.java
+   java LetsPlayApplication
    ```
 
 4. **Access the API**
+   - You can use Postman or any other REST client to test the API endpoints.
    - API Base URL: `http://localhost:8080`
    - The application will start on port 8080
+   - [Jump to API Endpoints.](#api-endpoints)
 
 ## Configuration
 
@@ -87,6 +99,7 @@ letsplay.app.jwtExpirationMs=86400000
 ```
 
 ## API Usage Examples
+- [Jump to API Endpoints.](#api-endpoints)
 
 ### Register a new user
 ```bash
@@ -155,12 +168,14 @@ curl -X PUT http://localhost:8080/api/auth/admin/update/{userId} \
   }'
 ```
 
+- [Jump to API Endpoints.](#api-endpoints)
+
 ## Project Structure
 
 ```
 src/
 ├── main/
-│   ├── java/com/letsplay/
+│   ├── java/com.letsplay/
 │   │   ├── config/          # Configuration classes
 │   │   ├── controller/      # REST controllers
 │   │   ├── dto/            # Data Transfer Objects
@@ -169,7 +184,8 @@ src/
 │   │   ├── repository/     # Data access layer
 │   │   ├── security/       # Security configuration
 │   │   ├── service/        # Business logic
-│   │   └── util/           # Utility classes
+│   │   ├── util/           # Utility classes
+│   │   └── LetsPlayApplication.java # App main file
 │   └── resources/
 │       └── application.properties
 └── test/                   # Test classes

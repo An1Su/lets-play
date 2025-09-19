@@ -52,17 +52,17 @@ public class ProductController {
     }
 
 
-    @GetMapping("/search")
+    /*@GetMapping("/search")
     public ResponseEntity<ApiResponse<List<Product>>> searchProducts(@RequestParam String name) {
         // Sanitize input to prevent MongoDB injection
         String sanitizedName = inputSanitizer.sanitizeString(name);
         if (!inputSanitizer.isValidInput(name)) {
             return ResponseEntity.badRequest().body(ApiResponse.error("Invalid search input"));
         }
-        
+
         List<Product> products = productRepository.findByNameContainingIgnoreCase(sanitizedName);
         return ResponseEntity.ok(ApiResponse.success("Search completed successfully", products));
-    }
+    }*/
 
     @PostMapping
     public ResponseEntity<ApiResponse<Product>> createProduct(@AuthenticationPrincipal UserDetails userDetails, @Valid @RequestBody ProductCreateRequest productRequest) {

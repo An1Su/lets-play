@@ -10,8 +10,11 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-# Detect Linux distribution
-if [ -f /etc/os-release ]; then
+# Detect OS distribution
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    OS="macOS"
+    VER=$(sw_vers -productVersion)
+elif [ -f /etc/os-release ]; then
     . /etc/os-release
     OS=$NAME
     VER=$VERSION_ID
@@ -29,6 +32,15 @@ echo -e "${BLUE}Detected OS: $OS $VER${NC}"
 install_packages() {
     local packages="$1"
     case $OS in
+        *"macOS"*)
+            echo -e "${BLUE}Installing packages using Homebrew...${NC}"
+            if ! command -v brew &> /dev/null; then
+                echo -e "${RED}Homebrew not found! Please install Homebrew first:${NC}"
+                echo '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+                exit 1
+            fi
+            brew install $packages
+            ;;
         *"Ubuntu"*|*"Debian"*)
             echo -e "${BLUE}Installing packages using apt...${NC}"
             sudo apt update
@@ -60,6 +72,9 @@ echo -e "${BLUE}Checking Java...${NC}"
 if ! command -v java &> /dev/null; then
     echo -e "${YELLOW}Java not found. Installing OpenJDK 17...${NC}"
     case $OS in
+        *"macOS"*)
+            install_packages "openjdk@17"
+            ;;
         *"Ubuntu"*|*"Debian"*)
             install_packages "openjdk-17-jdk"
             ;;
@@ -72,6 +87,9 @@ else
     if [ "$JAVA_VERSION" -lt 17 ]; then
         echo -e "${YELLOW}Java $JAVA_VERSION found, but Java 17+ is required. Installing OpenJDK 17...${NC}"
         case $OS in
+            *"macOS"*)
+                install_packages "openjdk@17"
+                ;;
             *"Ubuntu"*|*"Debian"*)
                 install_packages "openjdk-17-jdk"
                 ;;
@@ -80,7 +98,7 @@ else
                 ;;
         esac
     else
-        echo -e "${GREEN}✅ Java $JAVA_VERSION found${NC}"
+        echo -e "${GREEN}Java $JAVA_VERSION found${NC}"
     fi
 fi
 
@@ -89,6 +107,9 @@ echo -e "${BLUE}Checking Maven...${NC}"
 if ! command -v mvn &> /dev/null; then
     echo -e "${YELLOW}Maven not found. Installing Maven...${NC}"
     case $OS in
+        *"macOS"*)
+            install_packages "maven"
+            ;;
         *"Ubuntu"*|*"Debian"*)
             install_packages "maven"
             ;;
@@ -97,7 +118,7 @@ if ! command -v mvn &> /dev/null; then
             ;;
     esac
 else
-    echo -e "${GREEN}✅ Maven found${NC}"
+    echo -e "${GREEN}Maven found${NC}"
 fi
 
 # Check and install Docker (for MongoDB)
@@ -105,6 +126,10 @@ echo -e "${BLUE}Checking Docker...${NC}"
 if ! command -v docker &> /dev/null; then
     echo -e "${YELLOW}Docker not found. Installing Docker...${NC}"
     case $OS in
+        *"macOS"*)
+            install_packages "--cask docker"
+            echo -e "${YELLOW}  Please start Docker Desktop from Applications folder${NC}"
+            ;;
         *"Ubuntu"*|*"Debian"*)
             # Install Docker
             curl -fsSL https://get.docker.com -o get-docker.sh
@@ -119,22 +144,30 @@ if ! command -v docker &> /dev/null; then
             sudo usermod -aG docker $USER
             ;;
     esac
-    echo -e "${YELLOW}⚠️  Please log out and log back in for Docker group changes to take effect${NC}"
+    if [[ "$OS" != *"macOS"* ]]; then
+        echo -e "${YELLOW}  Please log out and log back in for Docker group changes to take effect${NC}"
+    fi
 else
-    echo -e "${GREEN}✅ Docker found${NC}"
+    echo -e "${GREEN} Docker found${NC}"
 fi
 
 # Check if user is in docker group
 if command -v docker &> /dev/null; then
     if ! groups $USER | grep -q docker; then
-        echo -e "${YELLOW}⚠️  Adding user to docker group...${NC}"
+        echo -e "${YELLOW}  Adding user to docker group...${NC}"
         sudo usermod -aG docker $USER
-        echo -e "${YELLOW}⚠️  Please log out and log back in for Docker group changes to take effect${NC}"
+        echo -e "${YELLOW}  Please log out and log back in for Docker group changes to take effect${NC}"
     fi
 fi
 
 echo -e "\n${GREEN}🎉 Dependency installation complete!${NC}"
 echo -e "${BLUE}Next steps:${NC}"
-echo "1. If Docker was installed, log out and log back in"
-echo "2. Run: ./Run/start-linux.sh"
-echo "3. Or follow the manual setup in SETUP-LINUX.md"
+if [[ "$OS" == *"macOS"* ]]; then
+    echo "1. If Docker was installed, start Docker Desktop from Applications folder"
+    echo "2. Run: ./Run/start-macos.sh"
+    echo "3. Or follow the manual setup in SETUP-LINUX.md"
+else
+    echo "1. If Docker was installed, log out and log back in"
+    echo "2. Run: ./Run/start-linux.sh"
+    echo "3. Or follow the manual setup in SETUP-LINUX.md"
+fi
