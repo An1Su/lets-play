@@ -20,25 +20,6 @@ A Spring Boot REST API for a product management system with JWT authentication.
 - **Build Tool**: Maven
 - **Java Version**: 17+
 
-## [API Endpoints](#api-endpoints)
-
-### Authentication
-- `POST /api/auth/signup` - User registration
-- `POST /api/auth/signin` - User login
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/me` - Get current user info (requires USER role)
-- `POST /api/auth/update` - Update user profile (requires USER role)
-- `PUT /api/auth/admin/update/{userId}` - Admin update any user (requires ADMIN role)
-
-### Products (Public GET endpoints)
-- `GET /api/products` - Get all products
-- `GET /api/products/{id}` - Get product by ID
-- `GET /api/products/search?name={name}` - Search products
-
-### Products (Authenticated endpoints)
-- `POST /api/products` - Create product (requires authentication)
-- `PUT /api/products/{id}` - Update product (requires ADMIN role)
-- `DELETE /api/products/{id}` - Delete product (requires USER role)
 
 ## Getting Started
 
@@ -68,9 +49,10 @@ A Spring Boot REST API for a product management system with JWT authentication.
 
 3. **Run the application**
 
-    - Locate lets-play/src/main/java/LetsPlayApplication.java 
+    - Locate `lets-play/src/main/java/LetsPlayApplication.java` 
     - Run it using your IDE or Maven
     - Run it using the built-in terminal to compile/run in VS code
+
     - Or run it from the terminal directly:
    ```bash
    javac LetPlayApplication.java
@@ -83,20 +65,31 @@ A Spring Boot REST API for a product management system with JWT authentication.
    - The application will start on port 8080
    - [Jump to API Endpoints.](#api-endpoints)
 
-## Configuration
+## [API Endpoints](#api-endpoints)
 
-### Database Configuration
-Update `src/main/resources/application.properties`:
-```properties
-spring.data.mongodb.uri=mongodb://localhost:27017/lets-play
-```
+### Authentication
+- `POST /api/auth/signup` - User registration
+- `POST /api/auth/signin` - User login
+- `POST /api/auth/logout` - User logout
+- `PUT /api/auth/admin/update/{userId}` - Admin update any user (requires ADMIN role)
+- `GET /api/users/me` - Get current user info (requires USER role)
+- `PUT /api/users/me` - Update user profile (requires USER role)
 
-### JWT Configuration
-JWT settings are configured in `src/main/resources/application.properties`:
-```properties
-letsplay.app.jwtSecret=your-secret-key
-letsplay.app.jwtExpirationMs=86400000
-```
+
+### Products (Public GET endpoints)
+- `GET /api/products` - Get all products
+- `GET /api/products/{id}` - Get product by ID
+
+
+### Products (Authenticated endpoints)
+
+- `POST /api/products` - Create product
+- `PUT /api/products/{id}` - Update user's product 
+- `DELETE /api/products/{id}` - Delete user's product
+- `GET /api/products/my-products` - Get all products, created by signedin user
+- Admin role allows to delete, update any product
+
+
 
 ## API Usage Examples
 - [Jump to API Endpoints.](#api-endpoints)
@@ -169,6 +162,22 @@ curl -X PUT http://localhost:8080/api/auth/admin/update/{userId} \
 ```
 
 - [Jump to API Endpoints.](#api-endpoints)
+
+## Configuration
+
+### Database Configuration
+Update `src/main/resources/application.properties`:
+```properties
+spring.data.mongodb.uri=mongodb://localhost:27017/lets-play
+```
+
+### JWT Configuration
+JWT settings are configured in `src/main/resources/application.properties`:
+```properties
+letsplay.app.jwtSecret=your-secret-key
+letsplay.app.jwtExpirationMs=86400000
+```
+
 
 ## Project Structure
 
