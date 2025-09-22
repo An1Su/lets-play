@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 @Data
@@ -27,11 +28,14 @@ public class User {
 
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
+    @JsonIgnore
     private String password;
 
     private String role; // "ADMIN" or "USER" - set programmatically, not by user input
 
     private LocalDateTime createdAt;
+    
+    @JsonIgnore
     private LocalDateTime updatedAt;
 
     public User() {

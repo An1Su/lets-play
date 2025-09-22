@@ -71,7 +71,6 @@ A Spring Boot REST API for a product management system with JWT authentication.
 - `POST /api/auth/signup` - User registration
 - `POST /api/auth/signin` - User login
 - `POST /api/auth/logout` - User logout
-- `PUT /api/auth/admin/update/{userId}` - Admin update any user (requires ADMIN role)
 - `GET /api/users/me` - Get current user info (requires USER role)
 - `PUT /api/users/me` - Update user profile (requires USER role)
 

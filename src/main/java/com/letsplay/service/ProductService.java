@@ -1,5 +1,7 @@
 package com.letsplay.service;
 
+import com.letsplay.dto.ProductCreateRequest;
+import com.letsplay.dto.ProductUpdateRequest;
 import com.letsplay.model.Product;
 import com.letsplay.model.User;
 import com.letsplay.repository.ProductRepository;
@@ -9,6 +11,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -32,7 +35,6 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    @PostAuthorize("returnObject.userID == principal.id")
     public Product getProductById(String productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
@@ -99,5 +101,68 @@ public class ProductService {
             throw new IllegalArgumentException("Product not found with ID: " + productId);
         }
         productRepository.deleteById(productId);
+    }
+
+    // New methods to handle DTOs from ProductController
+    public Product createProduct(ProductCreateRequest productRequest, User authenticatedUser) {
+        Product product = new Product();
+        product.setName(productRequest.getName());
+        product.setDescription(productRequest.getDescription());
+        product.setPrice(productRequest.getPrice());
+        product.setUserID(authenticatedUser.getId());
+        return productRepository.save(product);
+    }
+
+    public Product updateProductWithDto(String productId, ProductUpdateRequest updateRequest) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
+        
+        if (updateRequest.hasName()) {
+            product.setName(updateRequest.getName());
+        }
+        if (updateRequest.hasDescription()) {
+            product.setDescription(updateRequest.getDescription());
+        }
+        if (updateRequest.hasPrice()) {
+            product.setPrice(updateRequest.getPrice());
+        }
+        
+        product.setUpdatedAt(LocalDateTime.now());
+        return productRepository.save(product);
+    }
+
+    public Product updateMyProductWithDto(String productId, ProductUpdateRequest updateRequest, User currentUser) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
+        
+        if (!product.getUserID().equals(currentUser.getId())) {
+            throw new AccessDeniedException("You can only update your own products");
+        }
+        
+        if (updateRequest.hasName()) {
+            product.setName(updateRequest.getName());
+        }
+        if (updateRequest.hasDescription()) {
+            product.setDescription(updateRequest.getDescription());
+        }
+        if (updateRequest.hasPrice()) {
+            product.setPrice(updateRequest.getPrice());
+        }
+        
+        product.setUpdatedAt(LocalDateTime.now());
+        return productRepository.save(product);
+    }
+
+    public void deleteProductWithAuth(String productId, User currentUser, boolean isAdmin) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + productId));
+        
+        boolean isOwner = product.getUserID().equals(currentUser.getId());
+        
+        if (!isOwner && !isAdmin) {
+            throw new AccessDeniedException("You can only delete your own products");
+        }
+        
+        productRepository.delete(product);
     }
 }
