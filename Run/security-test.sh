@@ -4,7 +4,7 @@
 echo "🔒 Testing Role-Based Security for Let's Play API..."
 echo "=================================================="
 
-API_BASE="http://localhost:8080/api"
+API_BASE="https://localhost:8443/api"
 
 # Colors
 GREEN='\033[0;32m'

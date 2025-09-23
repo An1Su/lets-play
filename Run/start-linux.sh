@@ -91,9 +91,9 @@ echo -e "${GREEN}✅ Build successful${NC}"
 
 # Start application
 echo -e "${BLUE}Starting application...${NC}"
-echo -e "${GREEN}🌐 API will be available at: http://localhost:8080${NC}"
-echo -e "${YELLOW}📚 API Documentation: http://localhost:8080/api${NC}"
-echo -e "${YELLOW}🔍 Health Check: http://localhost:8080/actuator/health${NC}"
+echo -e "${GREEN}🌐 API will be available at: https://localhost:8443 (HTTPS) or http://localhost:8080 (HTTP)${NC}"
+echo -e "${YELLOW}📚 API Documentation: https://localhost:8443/api${NC}"
+echo -e "${YELLOW}🔍 Health Check: https://localhost:8443/actuator/health${NC}"
 echo ""
 echo "Press Ctrl+C to stop the application"
 echo ""

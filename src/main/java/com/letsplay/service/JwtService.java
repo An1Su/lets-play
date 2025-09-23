@@ -3,15 +3,17 @@ package com.letsplay.service;
 import com.letsplay.security.JwtUtils;
 import com.letsplay.security.UserDetailsImpl;
 import jakarta.servlet.http.Cookie;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
 
-    @Autowired
-    private JwtUtils jwtUtils;
+    private final JwtUtils jwtUtils;
+
+    public JwtService(JwtUtils jwtUtils) {
+        this.jwtUtils = jwtUtils;
+    }
 
     // Extract user ID (subject) from token
     public String extractUserId(String token) {

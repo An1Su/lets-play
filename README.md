@@ -32,7 +32,7 @@ A Spring Boot REST API for a product management system with JWT authentication.
 
 1. **Clone the repository**
    ```bash
-   git clone https://your-gitea-instance.com/username/lets-play.git
+   git clone https://01.gritlab.ax/git/asuharev/lets-play.git
    cd lets-play
    chmod +x Run/install-dependencies.sh
    ./Run/install-dependencies.sh
@@ -61,8 +61,8 @@ A Spring Boot REST API for a product management system with JWT authentication.
 
 4. **Access the API**
    - You can use Postman or any other REST client to test the API endpoints.
-   - API Base URL: `http://localhost:8080`
-   - The application will start on port 8080
+   - API Base URL: `https://localhost:8443` (HTTPS) or `http://localhost:8080` (HTTP)
+   - The application will start on port 8443 (HTTPS) or 8080 (HTTP)
    - [Jump to API Endpoints.](#api-endpoints)
 
 ## [API Endpoints](#api-endpoints)
@@ -73,6 +73,7 @@ A Spring Boot REST API for a product management system with JWT authentication.
 - `POST /api/auth/logout` - User logout
 - `GET /api/users/me` - Get current user info (requires USER role)
 - `PUT /api/users/me` - Update user profile (requires USER role)
+- Admin role allows to detele, update any user info
 
 
 ### Products (Public GET endpoints)
@@ -95,7 +96,7 @@ A Spring Boot REST API for a product management system with JWT authentication.
 
 ### Register a new user
 ```bash
-curl -X POST http://localhost:8080/api/auth/signup \
+curl -X POST https://localhost:8443/api/auth/signup \
   -H "Content-Type: application/json" \
   -d '{
     "username": "john_doe",
@@ -106,7 +107,7 @@ curl -X POST http://localhost:8080/api/auth/signup \
 
 ### Login
 ```bash
-curl -X POST http://localhost:8080/api/auth/signin \
+curl -X POST https://localhost:8443/api/auth/signin \
   -H "Content-Type: application/json" \
   -d '{
     "username": "john_doe",
@@ -116,18 +117,18 @@ curl -X POST http://localhost:8080/api/auth/signin \
 
 ### Get all products (no auth required)
 ```bash
-curl -X GET http://localhost:8080/api/products
+curl -X GET https://localhost:8443/api/products
 ```
 
 ### Get current user info (requires authentication)
 ```bash
-curl -X GET http://localhost:8080/api/auth/me \
+curl -X GET https://localhost:8443/api/users/me \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 ### Create a product (requires authentication)
 ```bash
-curl -X POST http://localhost:8080/api/products \
+curl -X POST https://localhost:8443/api/products \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
@@ -139,7 +140,7 @@ curl -X POST http://localhost:8080/api/products \
 
 ### Update user profile (requires authentication)
 ```bash
-curl -X POST http://localhost:8080/api/auth/update \
+curl -X PUT https://localhost:8443/api/users/me \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
@@ -150,7 +151,7 @@ curl -X POST http://localhost:8080/api/auth/update \
 
 ### Admin update any user (requires ADMIN role)
 ```bash
-curl -X PUT http://localhost:8080/api/auth/admin/update/{userId} \
+curl -X PUT https://localhost:8443/api/users/{userId} \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ADMIN_JWT_TOKEN" \
   -d '{

@@ -63,7 +63,7 @@ public class UserController {
         }
     }
 
-    // ========== USER SELF-MANAGEMENT ENDPOINTS ==========
+    // USER SELF-MANAGEMENT ENDPOINTS
     
     @GetMapping("/me")
     @PreAuthorize("hasRole('USER')")
@@ -81,7 +81,7 @@ public class UserController {
     public ResponseEntity<?> updateCurrentUser(@AuthenticationPrincipal UserDetails userDetails, @RequestBody User userUpdate) {
         try {
             User currentUser = getUserFromUserDetails(userDetails);
-            User updatedUser = userService.updateCurrentUser(userUpdate, currentUser);
+            User updatedUser = userService.updateUser(currentUser.getId(), userUpdate, currentUser);
             return ResponseEntity.ok(ApiResponse.success("User updated successfully", updatedUser));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
@@ -93,18 +93,18 @@ public class UserController {
     public ResponseEntity<?> deleteCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
         try {
             User currentUser = getUserFromUserDetails(userDetails);
-            userService.deleteCurrentUser(currentUser);
+            userService.deleteUser(currentUser.getId(), currentUser);
             return ResponseEntity.ok(ApiResponse.success("User account and all associated products deleted successfully"));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
         }
     }
 
-    // ========== ADMIN-ONLY ENDPOINTS ==========
+    //ADMIN-ONLY ENDPOINTS
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateUser(@PathVariable String id, @Valid @RequestBody User userDetails) {
+    public ResponseEntity<?> updateUser(@PathVariable String id, @RequestBody User userDetails, @AuthenticationPrincipal UserDetails userDetailsAuth) {
         // Sanitize input to prevent MongoDB injection
         String sanitizedId = inputSanitizer.sanitizeString(id);
         if (!inputSanitizer.isValidInput(id)) {
@@ -112,7 +112,8 @@ public class UserController {
         }
         
         try {
-            User updatedUser = userService.updateUserByAdmin(sanitizedId, userDetails);
+            User currentUser = getUserFromUserDetails(userDetailsAuth);
+            User updatedUser = userService.updateUser(sanitizedId, userDetails, currentUser);
             return ResponseEntity.ok(ApiResponse.success("User updated successfully", updatedUser));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
@@ -121,7 +122,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> deleteUser(@PathVariable String id) {
+    public ResponseEntity<?> deleteUser(@PathVariable String id, @AuthenticationPrincipal UserDetails userDetails) {
         // Sanitize input to prevent MongoDB injection
         String sanitizedId = inputSanitizer.sanitizeString(id);
         if (!inputSanitizer.isValidInput(id)) {
@@ -129,7 +130,8 @@ public class UserController {
         }
         
         try {
-            userService.deleteUserByAdmin(sanitizedId);
+            User currentUser = getUserFromUserDetails(userDetails);
+            userService.deleteUser(sanitizedId, currentUser);
             return ResponseEntity.ok(ApiResponse.success("User and all associated products deleted successfully"));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));

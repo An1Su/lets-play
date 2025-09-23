@@ -1,8 +1,7 @@
 package com.letsplay.controller;
 
 import com.letsplay.dto.ApiResponse;
-import com.letsplay.dto.ProductCreateRequest;
-import com.letsplay.dto.ProductUpdateRequest;
+import com.letsplay.dto.ProductRequest;
 import com.letsplay.model.Product;
 import com.letsplay.model.User;
 import com.letsplay.repository.UserRepository;
@@ -14,6 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import jakarta.annotation.security.PermitAll;
 
 import java.util.List;
 
@@ -31,12 +31,14 @@ public class ProductController {
     }
 
     @GetMapping
+    @PermitAll
     public ResponseEntity<ApiResponse<List<Product>>> getAllProducts() {
-        List<Product> products = productService.getProducts();
+        List<Product> products = productService.getAllProducts();
         return ResponseEntity.ok(ApiResponse.success("Products retrieved successfully", products));
     }
 
     @GetMapping("/{id}")
+    @PermitAll
     public ResponseEntity<?> getProductById(@PathVariable String id) {
         // Sanitize input to prevent MongoDB injection
         String sanitizedId = inputSanitizer.sanitizeString(id);
@@ -53,21 +55,10 @@ public class ProductController {
     }
 
 
-    /*@GetMapping("/search")
-    public ResponseEntity<ApiResponse<List<Product>>> searchProducts(@RequestParam String name) {
-        // Sanitize input to prevent MongoDB injection
-        String sanitizedName = inputSanitizer.sanitizeString(name);
-        if (!inputSanitizer.isValidInput(name)) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Invalid search input"));
-        }
-
-        List<Product> products = productRepository.findByNameContainingIgnoreCase(sanitizedName);
-        return ResponseEntity.ok(ApiResponse.success("Search completed successfully", products));
-    }*/
 
     @PostMapping
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Product>> createProduct(@AuthenticationPrincipal UserDetails userDetails, @Valid @RequestBody ProductCreateRequest productRequest) {
+    public ResponseEntity<ApiResponse<Product>> createProduct(@AuthenticationPrincipal UserDetails userDetails, @Valid @RequestBody ProductRequest productRequest) {
         try {
             User authenticatedUser = getUserFromUserDetails(userDetails);
             Product savedProduct = productService.createProduct(productRequest, authenticatedUser);
@@ -80,14 +71,14 @@ public class ProductController {
     }
 
 
-    // ========== USER OWN PRODUCTS MANAGEMENT ==========
+    // USER OWN PRODUCTS MANAGEMENT
     
     @GetMapping("/my-products")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<?> getMyProducts(@AuthenticationPrincipal UserDetails userDetails) {
         try {
             User currentUser = getUserFromUserDetails(userDetails);
-            List<Product> myProducts = productService.getProducts(currentUser.getId());
+            List<Product> myProducts = productService.getProductsByUser(currentUser.getId());
             return ResponseEntity.ok(ApiResponse.success("My products retrieved successfully", myProducts));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiResponse.error(ex.getMessage()));
@@ -96,7 +87,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<?> updateProduct(@PathVariable String id, @Valid @RequestBody ProductUpdateRequest updateRequest, @AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<?> updateProduct(@PathVariable String id, @RequestBody ProductRequest updateRequest, @AuthenticationPrincipal UserDetails userDetails) {
         try {
             // Sanitize input to prevent MongoDB injection
             String sanitizedId = inputSanitizer.sanitizeString(id);
@@ -108,18 +99,8 @@ public class ProductController {
             boolean isAdmin = userDetails.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
             
-            Product updatedProduct;
-            if (isAdmin) {
-                // Admin can update any product
-                Product productUpdate = new Product();
-                if (updateRequest.hasName()) productUpdate.setName(updateRequest.getName());
-                if (updateRequest.hasDescription()) productUpdate.setDescription(updateRequest.getDescription());
-                if (updateRequest.hasPrice()) productUpdate.setPrice(updateRequest.getPrice());
-                updatedProduct = productService.updateProductByAdmin(sanitizedId, productUpdate);
-            } else {
-                // User can only update their own products
-                updatedProduct = productService.updateMyProductWithDto(sanitizedId, updateRequest, currentUser);
-            }
+            // Use unified method for both admin and user updates
+            Product updatedProduct = productService.updateProduct(sanitizedId, updateRequest, currentUser, isAdmin);
             return ResponseEntity.ok(ApiResponse.success("Product updated successfully", updatedProduct));
                 
         } catch (IllegalArgumentException ex) {
@@ -143,7 +124,7 @@ public class ProductController {
             boolean isAdmin = userDetails.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
             
-            productService.deleteProductWithAuth(sanitizedId, currentUser, isAdmin);
+            productService.deleteProduct(sanitizedId, currentUser, isAdmin);
             return ResponseEntity.ok(ApiResponse.success("Product deleted successfully"));
                 
         } catch (IllegalArgumentException ex) {

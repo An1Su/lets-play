@@ -1,6 +1,5 @@
 package com.letsplay.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -58,19 +57,8 @@ public class WebSecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authorize -> authorize
-                // Authentication endpoints - public
-                .requestMatchers("/api/auth/**").permitAll()
-                // Products - GET operations are public, write operations require authentication
-                .requestMatchers(HttpMethod.GET, "/api/products").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/products/**").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/products/**").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/products/**").authenticated()
-                // Users - admin operations require ADMIN role, self-management requires USER role
-//                .requestMatchers("/api/users/me/**").hasRole("USER")
-//                .requestMatchers("/api/users/**").hasRole("ADMIN")
-                // Any other request requires authentication
-                .anyRequest().authenticated()
+                // Method-level security is handled by @PreAuthorize and @PermitAll annotations
+                .anyRequest().permitAll()
             )
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);

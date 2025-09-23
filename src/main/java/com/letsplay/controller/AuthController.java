@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.annotation.security.PermitAll;
 
 //Marks this class as a REST controller. All methods return JSON responses.
 @RestController
@@ -41,6 +42,7 @@ public class AuthController {
 
 
     @PostMapping("/signin")
+    @PermitAll
     public ResponseEntity<String> authenticateUser(@Valid @RequestBody LoginRequest loginRequest, HttpServletResponse response) {
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
@@ -55,6 +57,7 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
+    @PermitAll
     public ResponseEntity<String> registerUser(@Valid @RequestBody SignupRequest signupRequest, HttpServletResponse response) {
         User user = signupRequest.toEntity();
         User savedUser = userService.registerUser(user);
@@ -68,6 +71,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @PermitAll
     public ResponseEntity<String> logout(HttpServletResponse response) {
         Cookie cookie = JwtUtils.createJwtCookie(null, 0);
         response.addCookie(cookie);
