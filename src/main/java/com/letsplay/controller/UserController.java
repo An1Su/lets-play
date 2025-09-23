@@ -66,7 +66,7 @@ public class UserController {
     // USER SELF-MANAGEMENT ENDPOINTS
     
     @GetMapping("/me")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> getCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
         try {
             User user = getUserFromUserDetails(userDetails);
